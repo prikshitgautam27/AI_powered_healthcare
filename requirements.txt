@@ -1,10 +1,23 @@
-streamlit>=1.35.0
-langchain>=0.2.6
-langchain-community>=0.2.6
-langchain-huggingface>=0.0.3
-faiss-cpu>=1.12.0
-sentence-transformers>=3.0.1
-groq>=0.9.0
-pymupdf>=1.24.5
-huggingface-hub>=0.23.4
-python-dotenv>=1.0.1
+# ── Web ─────────────────────────────────────────
+flask>=3.0,<4
+flask-sqlalchemy>=3.1
+flask-login>=0.6.3
+flask-wtf>=1.2
+flask-limiter>=3.5
+gunicorn>=22.0
+python-dotenv>=1.0
+
+# ── Security ────────────────────────────────────
+argon2-cffi>=23.1
+cryptography>=42.0
+
+# ── RAG ─────────────────────────────────────────
+numpy>=1.26
+faiss-cpu>=1.8
+sentence-transformers>=3.0
+groq>=0.9
+pymupdf>=1.24
+
+# ── Production infrastructure (used when DATABASE_URL / REDIS_URL are set) ──
+psycopg[binary]>=3.1
+redis>=5.0

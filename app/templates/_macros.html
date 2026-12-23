@@ -1,0 +1,27 @@
+{% macro logo(size="md") -%}
+<span class="logo logo-{{ size }}" aria-hidden="true">
+  <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9"/><path d="M9 22V10l7 7 7-7v12"/></svg>
+</span>
+{%- endmacro %}
+
+{% macro icon(name) -%}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+{%- if name == "plus" -%}<path d="M12 5v14M5 12h14"/>
+{%- elif name == "search" -%}<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+{%- elif name == "send" -%}<path d="M5 12h13M13 6l6 6-6 6"/>
+{%- elif name == "stop" -%}<rect x="7" y="7" width="10" height="10" rx="2"/>
+{%- elif name == "menu" -%}<path d="M4 7h16M4 12h16M4 17h16"/>
+{%- elif name == "edit" -%}<path d="M4 20h4L19 9l-4-4L4 16v4Z"/>
+{%- elif name == "trash" -%}<path d="M5 7h14M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>
+{%- elif name == "sun" -%}<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+{%- elif name == "user" -%}<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>
+{%- elif name == "logout" -%}<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>
+{%- elif name == "shield" -%}<path d="M12 3 4 6v6c0 5 3.4 8.5 8 9 4.6-.5 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>
+{%- elif name == "bolt" -%}<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>
+{%- elif name == "book" -%}<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>
+{%- elif name == "history" -%}<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>
+{%- elif name == "download" -%}<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>
+{%- elif name == "back" -%}<path d="M15 6l-6 6 6 6"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}

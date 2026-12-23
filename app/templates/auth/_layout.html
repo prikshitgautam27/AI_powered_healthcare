@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import logo, icon %}
+{% block body_class %}page-auth{% endblock %}
+{% block content %}
+<main class="auth-shell">
+  <aside class="auth-art">
+    <a class="brand brand-light" href="{{ url_for('chat.index') }}">{{ logo() }}<span>MediQuery</span></a>
+    <blockquote>
+      <p>"Grounded answers, cited to the page, and a history that stays private."</p>
+    </blockquote>
+    <ul class="auth-points">
+      <li>{{ icon("shield") }} Encrypted conversation history</li>
+      <li>{{ icon("bolt") }} Instant answers to repeat questions</li>
+      <li>{{ icon("book") }} Every claim linked to its source</li>
+    </ul>
+  </aside>
+  <section class="auth-panel">
+    <div class="auth-card">
+      {% block form %}{% endblock %}
+    </div>
+  </section>
+</main>
+{% endblock %}

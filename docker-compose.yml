@@ -1,0 +1,28 @@
+services:
+  web:
+    build: .
+    ports: ["8000:8000"]
+    env_file: .env
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://mediquery:mediquery@db:5432/mediquery
+      REDIS_URL: redis://redis:6379/0
+      SESSION_COOKIE_SECURE: "false"   # set true once served over HTTPS
+      RAG_EAGER_LOAD: "true"
+    volumes:
+      - ./vectorstore:/app/vectorstore:ro
+    depends_on: [db, redis]
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: mediquery
+      POSTGRES_PASSWORD: mediquery   # change for any shared environment
+      POSTGRES_DB: mediquery
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  redis:
+    image: redis:7-alpine
+
+volumes:
+  pgdata:

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import logo, icon %}
+{% block title %}Account &amp; privacy{% endblock %}
+{% block body_class %}page-account{% endblock %}
+{% block content %}
+<header class="landing-nav">
+  <a class="brand" href="{{ url_for('chat.chat_home') }}">{{ logo() }}<span>MediQuery</span></a>
+  <nav>
+    <button class="icon-btn" data-theme-toggle aria-label="Toggle dark mode">{{ icon("sun") }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('chat.chat_home') }}">{{ icon("back") }} Back to chat</a>
+  </nav>
+</header>
+
+<main class="account">
+  <div class="account-head">
+    <span class="avatar avatar-lg">{{ current_user.username[:1]|upper }}</span>
+    <div>
+      <h1>{{ current_user.username }}</h1>
+      <p class="muted">Member since {{ current_user.created_at.strftime("%d %B %Y") }}</p>
+    </div>
+  </div>
+
+  <section class="stat-grid">
+    <div class="stat"><span class="stat-label">Conversations</span><span class="stat-value">{{ stats.conversations }}</span></div>
+    <div class="stat"><span class="stat-label">Answers received</span><span class="stat-value">{{ stats.answers }}</span></div>
+    <div class="stat"><span class="stat-label">Served without an LLM call</span><span class="stat-value accent">{{ stats.served_without_llm }}</span>
+      <span class="stat-sub">{% if stats.answers %}{{ (100 * stats.served_without_llm / stats.answers)|round|int }}% via cache, router or relevance gate{% else %}cache, router or relevance gate{% endif %}</span></div>
+    <div class="stat"><span class="stat-label">Avg. response</span><span class="stat-value">{{ stats.avg_latency_ms }}<small> ms</small></span></div>
+  </section>
+
+  <div class="account-grid">
+    <section class="card">
+      <h2>{{ icon("shield") }} How your data is protected</h2>
+      <ul class="check-list">
+        <li>Your password is hashed with <strong>Argon2id</strong>; we can't read it.</li>
+        <li>Messages and titles are <strong>encrypted at rest</strong> (AES with HMAC, via Fernet).</li>
+        <li>Emails, phone, Aadhaar, PAN and card numbers are <strong>redacted</strong> before your question reaches the AI provider.</li>
+        <li>Only you can access your conversations. Nothing is shared or sold.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>{{ icon("download") }} Your data</h2>
+      <p class="muted">Download everything we hold about you as JSON, or erase your history.</p>
+      <div class="row-actions">
+        <a class="btn btn-ghost" href="{{ url_for('chat.export_data') }}">{{ icon("download") }} Export my data</a>
+        <form method="post" action="{{ url_for('chat.clear_history') }}" data-confirm="Delete all conversations permanently? This cannot be undone.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-danger-ghost" type="submit">{{ icon("trash") }} Delete all history</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Change password</h2>
+      <form method="post" action="{{ url_for('chat.change_password') }}" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="field"><span>Current password</span><input type="password" name="current_password" autocomplete="current-password" required></label>
+        <label class="field"><span>New password</span><input type="password" name="new_password" autocomplete="new-password" minlength="{{ min_length }}" required data-strength>
+          <span class="strength" aria-hidden="true"><span class="strength-bar"></span></span></label>
+        <label class="field"><span>Confirm new password</span><input type="password" name="confirm" autocomplete="new-password" required></label>
+        <button class="btn btn-primary" type="submit">Update password</button>
+        <small class="muted">You'll be signed out on all devices.</small>
+      </form>
+    </section>
+
+    <section class="card card-danger">
+      <h2>Delete account</h2>
+      <p class="muted">Permanently removes your account and every conversation. This cannot be undone.</p>
+      <form method="post" action="{{ url_for('chat.delete_account') }}" class="form" data-confirm="Permanently delete your account and all data?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="field"><span>Confirm with your password</span><input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="btn btn-danger" type="submit">Delete my account</button>
+      </form>
+    </section>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "auth/_layout.html" %}
+{% block title %}Create account{% endblock %}
+{% block form %}
+<h1>Create your account</h1>
+<p class="muted">Your history is encrypted and only visible to you.</p>
+{% if errors %}
+  <div class="alert alert-error" role="alert"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+{% endif %}
+<form method="post" class="form" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="field">
+    <span>Username</span>
+    <input name="username" value="{{ username }}" autocomplete="username" required autofocus
+           minlength="3" maxlength="32" pattern="[A-Za-z0-9_.\-]{3,32}">
+  </label>
+  <label class="field">
+    <span>Password</span>
+    <input name="password" type="password" autocomplete="new-password" required minlength="{{ min_length }}" maxlength="128" data-strength>
+    <span class="strength" aria-hidden="true"><span class="strength-bar"></span></span>
+    <small class="muted">At least {{ min_length }} characters, with a letter and a number.</small>
+  </label>
+  <label class="field">
+    <span>Confirm password</span>
+    <input name="confirm" type="password" autocomplete="new-password" required maxlength="128">
+  </label>
+  <button class="btn btn-primary btn-block" type="submit">Create account</button>
+</form>
+<p class="muted small center">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+{% endblock %}

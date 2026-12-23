@@ -1,0 +1,21 @@
+{% extends "auth/_layout.html" %}
+{% block title %}Sign in{% endblock %}
+{% block form %}
+<h1>Welcome back</h1>
+<p class="muted">Sign in to continue your conversations.</p>
+{% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+<form method="post" class="form" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="field">
+    <span>Username</span>
+    <input name="username" value="{{ username }}" autocomplete="username" required autofocus maxlength="32">
+  </label>
+  <label class="field">
+    <span>Password</span>
+    <input name="password" type="password" autocomplete="current-password" required maxlength="128">
+  </label>
+  <label class="check"><input type="checkbox" name="remember" value="1"> Keep me signed in on this device</label>
+  <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+</form>
+<p class="muted small center">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+{% endblock %}

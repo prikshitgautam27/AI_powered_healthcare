@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_macros.html" import logo, icon %}
+{% block title %}AI Medical Assistant{% endblock %}
+{% block body_class %}page-landing{% endblock %}
+{% block content %}
+<header class="landing-nav">
+  <a class="brand" href="{{ url_for('chat.index') }}">{{ logo() }}<span>MediQuery</span></a>
+  <nav>
+    <button class="icon-btn" data-theme-toggle aria-label="Toggle dark mode">{{ icon("sun") }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('auth.login') }}">Sign in</a>
+    <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Create account</a>
+  </nav>
+</header>
+
+<main class="landing">
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">Retrieval-augmented generation · Gale Encyclopedia of Medicine</span>
+      <h1>Medical answers you can <em>trace back</em> to the page.</h1>
+      <p class="lead">MediQuery searches thousands of encyclopedia passages, answers in plain language, and cites every claim. Your conversations are private, encrypted, and yours to export or delete.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register') }}">Start asking, it's free</a>
+        <a class="btn btn-ghost btn-lg" href="{{ url_for('auth.login') }}">I have an account</a>
+      </div>
+    </div>
+    <div class="hero-demo" aria-hidden="true">
+      <div class="demo-bubble demo-user">What are the early signs of type 2 diabetes?</div>
+      <div class="demo-bubble demo-bot">
+        <p>Early type 2 diabetes is often subtle. Common signs include increased thirst and urination, fatigue, blurred vision and slow-healing cuts <sup class="cite">1</sup>. Many people have no symptoms at first <sup class="cite">2</sup>…</p>
+        <div class="demo-meta"><span class="badge badge-cache">{{ icon("bolt") }} Cached · 0 tokens</span><span class="badge">2 sources</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <article class="feature">
+      <div class="feature-icon">{{ icon("shield") }}</div>
+      <h3>Private by design</h3>
+      <p>Argon2id passwords, AES-encrypted history at rest, PII redaction before any third-party call, and strict CSP and CSRF protection.</p>
+    </article>
+    <article class="feature">
+      <div class="feature-icon">{{ icon("history") }}</div>
+      <h3>Your history, searchable</h3>
+      <p>Every conversation is saved to your account. Search, rename, pick up where you left off, export it all as JSON, or delete it permanently.</p>
+    </article>
+    <article class="feature">
+      <div class="feature-icon">{{ icon("bolt") }}</div>
+      <h3>Fast and frugal</h3>
+      <p>A semantic cache and an intent router answer repeat and trivial questions without calling the LLM at all: lower cost, faster replies.</p>
+    </article>
+    <article class="feature">
+      <div class="feature-icon">{{ icon("book") }}</div>
+      <h3>Grounded, with citations</h3>
+      <p>Answers come only from retrieved passages, with page-level sources you can expand. If the encyclopedia doesn't know, MediQuery says so.</p>
+    </article>
+  </section>
+
+  <p class="disclaimer">MediQuery provides general information, not medical advice or diagnosis. In an emergency call 112.</p>
+</main>
+{% endblock %}

@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+instance/
+vectorstore/
+vectorstore_demo/
+data/*.pdf
+users.json
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+*.db
+.DS_Store

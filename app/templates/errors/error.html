@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_macros.html" import logo %}
+{% block title %}{{ title }}{% endblock %}
+{% block body_class %}page-error{% endblock %}
+{% block content %}
+<main class="error-page">
+  {{ logo("lg") }}
+  <p class="error-code">{{ code }}</p>
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url_for('chat.index') }}">Back to MediQuery</a>
+</main>
+{% endblock %}
