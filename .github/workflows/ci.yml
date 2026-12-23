@@ -43,5 +43,5 @@ jobs:
             -e PORT=8000 -e WEB_CONCURRENCY=1 -e RAG_EAGER_LOAD=true -e LLM_PROVIDER=fake -e SESSION_COOKIE_SECURE=false \
             -e SECRET_KEY="$(openssl rand -base64 32)" -e DATA_ENCRYPTION_KEYS="$(openssl rand -base64 32)" \
             -e DATABASE_URL=postgresql://postgres:ci@127.0.0.1:5432/postgres mediquery
-          python -m scripts.smoke_test http://127.0.0.1:8000 "What are the symptoms of asthma?" "How is hypertension usually treated?" "What causes migraine headaches?" "What are the early warning signs of type 2 diabetes?" "What is the difference between a cold and influenza?" > out.txt 2>&1; rc=$?; while read -r l; do echo "::notice title=smoke::$l"; done < <(tail -8 out.txt); [ $rc = 0 ] || { docker logs mq; exit 1; }
+          python -m scripts.smoke_test http://127.0.0.1:8000 "What are the symptoms of asthma?" "How is hypertension usually treated?" "What causes migraine headaches?" "What are the early warning signs of type 2 diabetes?" "What is the difference between a cold and influenza?" > out.txt 2>&1; rc=$?; while read -r l; do echo "::notice title=smoke::$l"; done < <(tail -8 out.txt); [ $rc = 0 ] || { docker logs mq 2>&1 | tail -15 | while read -r l; do echo "::notice title=log::$l"; done; exit 1; }
           echo "::notice title=memory::$(docker stats --no-stream --format '{{.MemUsage}}' mq)"
