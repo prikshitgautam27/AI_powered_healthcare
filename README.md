@@ -4,6 +4,8 @@
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-1B4332) ![Flask](https://img.shields.io/badge/flask-3.x-2D6A4F) ![FAISS](https://img.shields.io/badge/vector%20db-FAISS-40916C) ![Tests](https://img.shields.io/badge/tests-44%20passing-95D5B2)
 
+**Live demo:** https://ai-powered-healthcare-ydmh.onrender.com (free hosting: the first load can take about a minute)
+
 MediQuery started as a Streamlit prototype. Version 2 is a rebuild aimed at production. It closes three gaps in the prototype: **user-data security**, **chat-history retrieval**, and **repeated LLM calls that drive up token cost**.
 
 | Gap in v1 | What v2 does |
