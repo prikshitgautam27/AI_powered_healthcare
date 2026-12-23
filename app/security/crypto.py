@@ -13,6 +13,10 @@ The key lives in the environment / secret manager, never in the database.
 """
 from __future__ import annotations
 
+import base64
+import hashlib
+import re
+
 from cryptography.fernet import Fernet, InvalidToken, MultiFernet
 from flask import current_app
 from sqlalchemy import Text
@@ -23,13 +27,35 @@ class DecryptionError(RuntimeError):
     """Raised when stored ciphertext cannot be decrypted with any known key."""
 
 
+_RANDOM_SECRET = re.compile(r"[A-Za-z0-9+/=_-]{32,}")
+
+
+def _to_fernet_key(value: str) -> str:
+    """Accept a Fernet key, or any long random secret from a host's "Generate" button.
+
+    Fernet keys pass through (standard base64 is mapped to the url-safe alphabet).
+    Other random strings of 32+ characters are hashed to a key, so the same secret
+    always gives the same key. Anything else is returned as is and rejected later:
+    placeholders and stray comments must not silently become keys.
+    """
+    candidate = value.replace("+", "-").replace("/", "_").rstrip("=") + "="
+    try:
+        if len(candidate) == 44 and len(base64.urlsafe_b64decode(candidate)) == 32:
+            return candidate
+    except ValueError:
+        pass
+    if _RANDOM_SECRET.fullmatch(value):
+        digest = hashlib.sha256(b"mediquery-field-encryption-v1:" + value.encode()).digest()
+        return base64.urlsafe_b64encode(digest).decode()
+    return value
+
+
 def parse_keys(raw: str | list[str] | None) -> list[str]:
     if not raw:
         return []
     if isinstance(raw, str):
         raw = raw.split(",")
-    # Secret managers often emit standard base64 (+ /); Fernet requires the url-safe alphabet (- _).
-    return [k.strip().replace("+", "-").replace("/", "_") for k in raw if k and k.strip()]
+    return [_to_fernet_key(k.strip()) for k in raw if k and k.strip()]
 
 
 def generate_key() -> str:
@@ -44,7 +70,7 @@ class FieldCipher:
             self._fernet = MultiFernet([Fernet(k.encode()) for k in keys])
         except (ValueError, TypeError) as exc:
             raise ValueError(
-                "DATA_ENCRYPTION_KEYS must be url-safe base64 Fernet keys. "
+                "DATA_ENCRYPTION_KEYS must be Fernet keys or random strings of 32+ characters. "
                 "Generate one with: flask generate-keys"
             ) from exc
 

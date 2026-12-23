@@ -2,7 +2,7 @@
 
 > Retrieval-augmented question answering over the **Gale Encyclopedia of Medicine**, with private accounts, encrypted searchable chat history, and a cache-first agent pipeline that answers many questions **without calling the LLM at all**.
 
-![Python](https://img.shields.io/badge/python-3.11%2B-1B4332) ![Flask](https://img.shields.io/badge/flask-3.x-2D6A4F) ![FAISS](https://img.shields.io/badge/vector%20db-FAISS-40916C) ![Tests](https://img.shields.io/badge/tests-38%20passing-95D5B2)
+![Python](https://img.shields.io/badge/python-3.11%2B-1B4332) ![Flask](https://img.shields.io/badge/flask-3.x-2D6A4F) ![FAISS](https://img.shields.io/badge/vector%20db-FAISS-40916C) ![Tests](https://img.shields.io/badge/tests-44%20passing-95D5B2)
 
 MediQuery started as a Streamlit prototype. Version 2 is a rebuild aimed at production. It closes three gaps in the prototype: **user-data security**, **chat-history retrieval**, and **repeated LLM calls that drive up token cost**.
 
@@ -122,7 +122,7 @@ mediquery/
 ├── scripts/
 │   ├── ingest.py            # PDF → per-page chunks → embeddings → vectorstore/
 │   └── demo_index.py        # tiny offline index for UI work and CI
-├── tests/                   # 38 tests: security, auth, history, pipeline, store
+├── tests/                   # 44 tests: security, auth, history, pipeline, store
 ├── mcp_server.py            # MCP tools for external agents
 ├── wsgi.py                  # gunicorn / flask entry point
 ├── render.yaml · Dockerfile · docker-compose.yml · .github/workflows/ci.yml
@@ -172,7 +172,7 @@ EMBED_BACKEND=hashing LLM_PROVIDER=fake VECTORSTORE_DIR=vectorstore_demo RETRIEV
 
 ```bash
 pip install -r requirements-dev.txt
-pytest          # 38 tests, ~6 s, no network
+pytest          # 44 tests, ~6 s, no network
 ```
 
 The tests prove the cost claims as well as the security ones. For example, `test_paraphrase_is_served_from_semantic_cache` asserts that the LLM call counter does not move, and `test_users_cannot_read_each_others_history` checks IDOR protection.
