@@ -28,7 +28,8 @@ def parse_keys(raw: str | list[str] | None) -> list[str]:
         return []
     if isinstance(raw, str):
         raw = raw.split(",")
-    return [k.strip() for k in raw if k and k.strip()]
+    # Secret managers often emit standard base64 (+ /); Fernet requires the url-safe alphabet (- _).
+    return [k.strip().replace("+", "-").replace("/", "_") for k in raw if k and k.strip()]
 
 
 def generate_key() -> str:
