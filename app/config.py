@@ -26,6 +26,15 @@ def _float(name: str, default: float) -> float:
     return float(os.environ.get(name, default))
 
 
+def _database_url() -> str | None:
+    """Hosts hand out postgres:// or postgresql:// URLs; SQLAlchemy needs the driver named."""
+    url = os.environ.get("DATABASE_URL") or None
+    for prefix in ("postgres://", "postgresql://"):
+        if url and url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
 class BaseConfig:
     ENV_NAME = "base"
 
@@ -37,7 +46,7 @@ class BaseConfig:
 
     # ── Database ───────────────────────────────────────────────────────
     # Unset → SQLite file in ./instance (resolved in the factory).
-    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL")
+    SQLALCHEMY_DATABASE_URI = _database_url()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 

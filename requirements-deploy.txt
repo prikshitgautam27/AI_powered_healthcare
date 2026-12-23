@@ -1,0 +1,17 @@
+# Production image: same app, ONNX embeddings instead of PyTorch (~10x smaller).
+flask>=3.0,<4
+flask-sqlalchemy>=3.1
+flask-login>=0.6.3
+flask-wtf>=1.2
+flask-limiter>=3.5
+gunicorn>=22.0
+python-dotenv>=1.0
+argon2-cffi>=23.1
+cryptography>=42.0
+numpy>=1.26
+faiss-cpu>=1.8
+fastembed>=0.4
+groq>=0.9
+pymupdf>=1.24.3
+psycopg[binary]>=3.1
+redis>=5.0

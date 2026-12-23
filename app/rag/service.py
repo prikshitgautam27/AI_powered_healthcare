@@ -9,7 +9,7 @@ from pathlib import Path
 from flask import Flask, current_app
 
 from .cache import SemanticCache
-from .embeddings import HashingEmbedder, SentenceTransformerEmbedder
+from .embeddings import create_embedder
 from .llm import FakeLLM, GroqLLM
 from .pipeline import RagService, RagSettings
 from .prompts import PROMPT_VERSION
@@ -26,10 +26,7 @@ class RagUnavailable(RuntimeError):
 def build_rag_service(app: Flask) -> RagService:
     cfg = app.config
 
-    if cfg["EMBED_BACKEND"] == "hashing":
-        embedder = HashingEmbedder()
-    else:
-        embedder = SentenceTransformerEmbedder(cfg["EMBED_MODEL"])
+    embedder = create_embedder(cfg["EMBED_BACKEND"], cfg["EMBED_MODEL"])
 
     try:
         store = VectorStore.load(Path(cfg["VECTORSTORE_DIR"]), expected_model=embedder.model_name)

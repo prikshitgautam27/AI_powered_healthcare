@@ -10,3 +10,37 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check app tests scripts --select E,F,W --ignore E501
       - run: pytest
+
+  # Build the production image and run it the way Render's free plan does:
+  # 512 MB of memory, PostgreSQL, one worker.
+  docker:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_PASSWORD: ci }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make a small test PDF
+        run: |
+          pip install pymupdf
+          python - <<'PY'
+          import pymupdf
+          doc = pymupdf.open()
+          for text in ("Asthma is a chronic inflammatory disease of the airways. Symptoms of asthma include wheezing, breathlessness, chest tightness and coughing.",
+                       "Migraine is a type of headache marked by severe throbbing pain, nausea, and sensitivity to light and sound."):
+              doc.new_page().insert_textbox((50, 50, 500, 700), text)
+          doc.save("/tmp/test.pdf")
+          PY
+          python -m http.server 8099 --directory /tmp &
+      - run: docker build --network host --build-arg PDF_URL=http://127.0.0.1:8099/test.pdf -t mediquery .
+      - name: Run and smoke-test
+        run: |
+          docker run -d --name mq --network host --memory 512m --memory-swap 512m \
+            -e PORT=8000 -e WEB_CONCURRENCY=1 -e RAG_EAGER_LOAD=true -e LLM_PROVIDER=fake -e SESSION_COOKIE_SECURE=false \
+            -e SECRET_KEY="$(openssl rand -base64 32)" -e DATA_ENCRYPTION_KEYS="$(openssl rand -base64 32)" \
+            -e DATABASE_URL=postgresql://postgres:ci@127.0.0.1:5432/postgres mediquery
+          python -m scripts.smoke_test http://127.0.0.1:8000 || { docker logs mq; exit 1; }
+          echo "::notice title=memory::$(docker stats --no-stream --format '{{.MemUsage}}' mq)"

@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
+from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from .config import get_config
@@ -67,7 +68,12 @@ def create_app(config_name: str | None = None, **overrides) -> Flask:
         return user if user and user.session_version == version else None
 
     with app.app_context():
-        db.create_all()  # use Alembic migrations once the schema starts evolving
+        # Use Alembic migrations once the schema starts evolving.
+        try:
+            db.create_all()
+        except SQLAlchemyError:  # two workers booting on an empty database can race
+            db.session.rollback()
+            db.create_all()
 
     if app.config.get("RAG_EAGER_LOAD"):
         from .rag.service import get_rag_service

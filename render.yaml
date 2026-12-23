@@ -1,0 +1,30 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: mediquery
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false            # Render asks for it
+      - key: PDF_URL
+        sync: false            # direct download link to the encyclopedia PDF
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATA_ENCRYPTION_KEYS
+        generateValue: true    # base64, 256-bit: a valid Fernet key
+      - key: DATABASE_URL
+        fromDatabase: { name: mediquery-db, property: connectionString }
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: TRUSTED_PROXY_COUNT
+        value: "1"
+      - key: RAG_EAGER_LOAD
+        value: "true"
+
+databases:
+  - name: mediquery-db
+    plan: free
+    region: singapore

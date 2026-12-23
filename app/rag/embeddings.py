@@ -40,6 +40,34 @@ class SentenceTransformerEmbedder:
         return np.asarray(vectors, dtype="float32")
 
 
+class OnnxEmbedder:
+    """The same MiniLM model through ONNX Runtime: no PyTorch, so it fits small hosts (512 MB)."""
+
+    def __init__(self, model_name: str, threads: int | None = 1, batch_size: int = 32):
+        from fastembed import TextEmbedding  # keep lazy: optional dependency
+
+        self._model = TextEmbedding(model_name, threads=threads)
+        self._lock = threading.Lock()
+        self._batch_size = batch_size
+        self.model_name = model_name
+        self.dim = int(self.embed(["dimension probe"]).shape[1])
+
+    def embed(self, texts: Sequence[str]) -> np.ndarray:
+        with self._lock:
+            vectors = np.asarray(list(self._model.embed(list(texts), batch_size=self._batch_size)), dtype="float32")
+        return vectors / np.clip(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-12, None)
+
+
+def create_embedder(backend: str, model_name: str, threads: int | None = 1) -> Embedder:
+    if backend == "hashing":
+        return HashingEmbedder()
+    if backend == "onnx":
+        return OnnxEmbedder(model_name, threads=threads)
+    if backend == "sentence-transformers":
+        return SentenceTransformerEmbedder(model_name)
+    raise ValueError(f"Unknown EMBED_BACKEND '{backend}'.")
+
+
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
 _STOPWORDS = frozenset(
     "a an and are as at be by can do does for from how i in is it me my of on or "

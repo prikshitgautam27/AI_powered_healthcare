@@ -66,9 +66,9 @@ def main() -> None:
                 chunks.append(c)
         log.info("%s → %d chunks", pdf.name, len(chunks) - before)
 
-    from app.rag.embeddings import SentenceTransformerEmbedder
+    from app.rag.embeddings import create_embedder
     log.info("Embedding %d chunks with %s …", len(chunks), args.model)
-    embedder = SentenceTransformerEmbedder(args.model)
+    embedder = create_embedder(os.environ.get("EMBED_BACKEND", "sentence-transformers"), args.model, threads=None)
     vectors = embedder.embed([c.text for c in chunks])
 
     store = VectorStore.build(chunks, vectors, embed_model=embedder.model_name)

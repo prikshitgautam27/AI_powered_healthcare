@@ -1,6 +1,9 @@
 services:
   web:
-    build: .
+    build:
+      context: .
+      args:
+        PDF_URL: ${PDF_URL:-}
     ports: ["8000:8000"]
     env_file: .env
     environment:
@@ -9,8 +12,8 @@ services:
       REDIS_URL: redis://redis:6379/0
       SESSION_COOKIE_SECURE: "false"   # set true once served over HTTPS
       RAG_EAGER_LOAD: "true"
-    volumes:
-      - ./vectorstore:/app/vectorstore:ro
+    # Built the index yourself? Mount it instead of setting PDF_URL:
+    # volumes: ["./vectorstore:/app/vectorstore:ro"]
     depends_on: [db, redis]
 
   db:
